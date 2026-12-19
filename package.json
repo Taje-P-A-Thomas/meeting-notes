@@ -1,0 +1,24 @@
+{
+  "name": "taje-meeting-notes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI meeting notes: turns a transcript into a summary, decisions, action items and a follow-up email",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@vercel/functions": "^4.0.4",
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "pg": "^8.23.1"
+  },
+  "author": "Tajé Thomas",
+  "license": "UNLICENSED"
+}

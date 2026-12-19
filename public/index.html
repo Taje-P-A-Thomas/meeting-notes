@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Meeting Notes · Tajé Thomas AI Portfolio</title>
+  <meta name="theme-color" content="#0a0e1c" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="base.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <nav class="nav">
+      <a class="brand" href="/"><span class="mark">T</span><span>Tajé Thomas <b>AI Portfolio</b></span></a>
+      <div class="nav-right"><span class="live-pill"><i></i>Live demo</span><span class="by">Powered by Claude</span></div>
+    </nav>
+    <div class="hero-inner">
+      <div>
+        <span class="eyebrow">10 · Productivity</span>
+        <h1>Meeting Notes <span class="grad">Summarizer</span></h1>
+        <p class="lead">Paste a transcript, drop in a Zoom, Teams or Meet export, or just talk. Claude pulls out the summary, decisions and action items with owners and deadlines, then drafts the follow-up email.</p>
+        <ul class="hero-points"><li>.txt, .vtt, .srt</li><li>Action items with owners</li><li>Follow-up email</li><li>Ask the meeting</li></ul>
+      </div>
+    </div>
+  </header>
+
+  <main class="page grid">
+    <aside class="side">
+      <section class="card panel">
+        <div class="tabs" id="tabs">
+          <button class="active" data-t="paste">Paste</button><button data-t="upload">Upload</button><button data-t="dictate">Dictate</button>
+        </div>
+        <div class="field"><label for="title">Meeting title <span class="muted">(optional)</span></label><input id="title" maxlength="120" placeholder="e.g. Weekly ops" /></div>
+        <div class="tab-body" data-t="paste">
+          <div class="field"><label for="transcript">Transcript</label><textarea id="transcript" rows="11" placeholder="Simone: Let's start with deliveries…"></textarea></div>
+          <div class="meter"><span id="chars">0</span> / <span id="max">60,000</span> characters</div>
+        </div>
+        <div class="tab-body" data-t="upload" hidden>
+          <label class="drop" id="drop" tabindex="0">
+            <input type="file" id="file" accept=".txt,.vtt,.srt,.md,text/plain,text/vtt" hidden />
+            <div class="drop-icon">📄</div>
+            <strong>Drop a transcript file</strong>
+            <span class="muted small">.txt, .vtt, .srt or .md up to 1 MB. Speaker names are kept.</span>
+          </label>
+        </div>
+        <div class="tab-body" data-t="dictate" hidden>
+          <div class="dictate">
+            <button class="mic" id="mic" type="button" aria-label="Start dictation">🎙</button>
+            <p class="muted small" id="micHint">Tap the mic and talk. Your words land in the transcript box. Works in Chrome and Edge; best for a quick voice memo of a meeting.</p>
+          </div>
+        </div>
+        <button class="btn wide" id="go">Summarize meeting</button>
+        <div class="samples"><span class="lbl">Try a sample</span><div id="samples"></div></div>
+      </section>
+      <section class="card panel">
+        <h2 class="section-title">Past meetings</h2>
+        <ul class="history" id="history"><li class="skeleton" style="height:52px"></li><li class="skeleton" style="height:52px"></li></ul>
+      </section>
+    </aside>
+
+    <section class="card result" id="result">
+      <div class="empty-state big">
+        <div class="icon">✦</div>
+        <strong>No notes yet</strong>
+        <span>Paste a transcript or try a sample, and the notes show up here.</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span><span class="mark sm">T</span>Built by <strong>Tajé Thomas</strong> · AI automation portfolio</span><span>Powered by Claude · All demo data is fictional</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
