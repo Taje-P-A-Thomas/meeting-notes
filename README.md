@@ -23,6 +23,12 @@ Part of Tajé Thomas's AI portfolio. Powered by Claude.
 
 The Claude API reads text, PDFs and images, not audio files. This demo covers audio two ways: dictation in the browser (Web Speech API, Chrome and Edge), and caption files that Zoom, Teams and Meet already produce. To accept recordings directly, add a speech-to-text step before `/api/summarize` (for example a transcription API that returns speaker labels) and pass its text in.
 
+## Demo mode and shared interface
+
+- **Works without a key.** `GET /api/ai-status` tells the page whether `ANTHROPIC_API_KEY` is set. Without it, the header shows "Demo mode", a short note explains that the AI steps are paused, and any AI button opens a friendly explanation instead of a bare error.
+- **All 11 apps menu** in the header links every live demo in the portfolio.
+- **Polish:** a slow-moving light in the hero, cards that fade in and light up under the pointer, phone-safe layouts, and a footer linking the other apps. The shared files are `public/ui.js` and `public/base.css`.
+
 ## Run it locally
 
 ```bash
