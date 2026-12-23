@@ -8,7 +8,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
-const { MODEL, getClient, textOf, structured, errorHandler } = require('./lib/claude');
+const { MODEL, getClient, textOf, structured, errorHandler, useDemo, aiStatus } = require('./lib/claude');
+const demo = require('./demo');
+useDemo(demo);
 const { createStore, dataMiddleware } = require('./lib/store');
 const { rateLimit } = require('./lib/ratelimit');
 const { report } = require('./lib/dashboard');
@@ -18,7 +20,7 @@ const PORT = process.env.PORT || 3010;
 const MAX_CHARS = 60000;
 const MIN_CHARS = 80;
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 1024 * 1024, files: 1 } });
-const db = createStore('meetings', { meetings: [] });
+const db = createStore('meetings', { meetings: [], seeded: false });
 
 // Each sample is read from a fixed path so Vercel packs the file with the function.
 const SAMPLES = {
@@ -105,6 +107,11 @@ async function summarize(transcript, title) {
     maxTokens: 4000,
     messages: [{ role: 'user', content: `${title ? `Meeting title given by the user: ${title}\n\n` : ''}<transcript>\n${transcript}\n</transcript>` }],
   });
+  return toNotes(data, title);
+}
+
+/** The structured answer, cleaned into the shape the app stores. */
+function toNotes(data, title) {
   return {
     title: clean(title || data.title, 120) || 'Meeting notes',
     summary: clean(data.summary, 1200),
@@ -133,6 +140,28 @@ function toMarkdown(m) {
   return lines.join('\n');
 }
 
+// First visit: show the two sample meetings under "Past meetings", once. Fixed ids keep this safe
+// when several instances seed at the same moment.
+function ensureSeed() {
+  if (db.data.seeded) return;
+  db.data.seeded = true;
+  if (db.data.meetings.length) return;
+  const now = Date.now();
+  const seeds = [
+    { id: 'seed-client-kickoff', sample: 'client-kickoff', daysAgo: 6, done: [1] },
+    { id: 'seed-weekly-ops', sample: 'weekly-ops', daysAgo: 2, done: [0] },
+  ];
+  for (const s of seeds) {
+    const transcript = normalizeTranscript(readSample(s.sample));
+    const notes = toNotes(demo.SAMPLE_NOTES[s.sample], SAMPLES[s.sample].title);
+    s.done.forEach((i) => { if (notes.actions[i]) notes.actions[i].done = true; });
+    db.push('meetings', {
+      id: s.id, title: notes.title, createdAt: new Date(now - s.daysAgo * 86400000).toISOString(), source: SAMPLES[s.sample].file,
+      words: transcript.split(/\s+/).length, transcript, notes, model: MODEL, sample: true,
+    }, 100);
+  }
+}
+
 const find = (id) => db.data.meetings.find((m) => m.id === id);
 const brief = (m) => ({ id: m.id, title: m.title, createdAt: m.createdAt, actions: m.notes.actions.length, open: m.notes.actions.filter((a) => !a.done).length, source: m.source });
 
@@ -140,8 +169,9 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '300kb' }));
 app.use(express.static(path.join(__dirname, 'public'))); // local only: on Vercel, public/ is served by the CDN
-app.get('/api/ai-status', (req, res) => res.json({ ai: Boolean(process.env.ANTHROPIC_API_KEY) }));
+app.get('/api/ai-status', (req, res) => res.json(aiStatus()));
 app.use(dataMiddleware());
+app.use('/api/meetings', (req, res, next) => { if (req.method === 'GET') ensureSeed(); next(); });
 
 app.get('/api/meta', (req, res) => res.json({ maxChars: MAX_CHARS, model: MODEL, samples: Object.entries(SAMPLES).map(([id, s]) => ({ id, label: s.label, title: s.title })) }));
 app.get('/api/samples/:id', (req, res) => {
