@@ -20,7 +20,8 @@ const PORT = process.env.PORT || 3010;
 const MAX_CHARS = 60000;
 const MIN_CHARS = 80;
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 1024 * 1024, files: 1 } });
-const db = createStore('meetings', { meetings: [], seeded: false });
+// Meetings visitors add clear at midnight (Jamaica time); the two sample meetings stay.
+const db = createStore('meetings', { meetings: [], seeded: false }, { daily: ['meetings'] });
 
 // Each sample is read from a fixed path so Vercel packs the file with the function.
 const SAMPLES = {
@@ -140,27 +141,33 @@ function toMarkdown(m) {
   return lines.join('\n');
 }
 
-// First visit: show the two sample meetings under "Past meetings", once. Fixed ids keep this safe
-// when several instances seed at the same moment.
+// "Past meetings" always shows the two sample meetings (sample: true), so a first visit never lands on
+// an empty list. Fixed ids keep this safe when several instances add them at the same moment. A sample
+// a visitor has summarized live (same transcript) isn't added twice. SAMPLE_DATA=0 turns this off.
+const hashOf = (t) => crypto.createHash('sha256').update(String(t)).digest('hex').slice(0, 32);
+const SEEDS = [
+  { id: 'seed-client-kickoff', sample: 'client-kickoff', daysAgo: 6, done: [1] },
+  { id: 'seed-weekly-ops', sample: 'weekly-ops', daysAgo: 2, done: [0] },
+];
 function ensureSeed() {
-  if (db.data.seeded) return;
-  db.data.seeded = true;
-  if (db.data.meetings.length) return;
+  if (process.env.SAMPLE_DATA === '0') return;
   const now = Date.now();
-  const seeds = [
-    { id: 'seed-client-kickoff', sample: 'client-kickoff', daysAgo: 6, done: [1] },
-    { id: 'seed-weekly-ops', sample: 'weekly-ops', daysAgo: 2, done: [0] },
-  ];
-  for (const s of seeds) {
+  for (const s of SEEDS) {
     const transcript = normalizeTranscript(readSample(s.sample));
+    const hash = hashOf(transcript);
+    if (db.data.meetings.some((m) => m.id === s.id || (m.hash || hashOf(m.transcript)) === hash)) continue;
     const notes = toNotes(demo.SAMPLE_NOTES[s.sample], SAMPLES[s.sample].title);
     s.done.forEach((i) => { if (notes.actions[i]) notes.actions[i].done = true; });
-    db.push('meetings', {
+    db.data.meetings.push({
       id: s.id, title: notes.title, createdAt: new Date(now - s.daysAgo * 86400000).toISOString(), source: SAMPLES[s.sample].file,
-      words: transcript.split(/\s+/).length, transcript, notes, model: MODEL, sample: true,
-    }, 100);
+      words: transcript.split(/\s+/).length, transcript, hash, notes, model: MODEL, sample: true,
+    });
   }
 }
+// A sample a visitor removes stays hidden for 12 hours instead of coming straight back.
+const shown = (m) => !(m.hiddenUntil && Date.parse(m.hiddenUntil) > Date.now());
+// Two clicks on Summarize (or a double tap) share one AI call on this instance.
+const inFlight = new Map();
 
 const find = (id) => db.data.meetings.find((m) => m.id === id);
 const brief = (m) => ({ id: m.id, title: m.title, createdAt: m.createdAt, actions: m.notes.actions.length, open: m.notes.actions.filter((a) => !a.done).length, source: m.source });
@@ -194,15 +201,24 @@ app.post('/api/summarize', rateLimit(), (req, res, next) => {
     const transcript = normalizeTranscript(req.body?.transcript);
     if (transcript.length < MIN_CHARS) return res.status(400).json({ error: 'That transcript is too short to summarize.' });
     if (transcript.length > MAX_CHARS) return res.status(413).json({ error: `Transcripts can be up to ${MAX_CHARS.toLocaleString()} characters (about an hour of talk). Split longer meetings.` });
-    const notes = await summarize(transcript, req.body.title);
-    const meeting = { id: crypto.randomBytes(5).toString('hex'), title: notes.title, createdAt: new Date().toISOString(), source: clean(req.body.source, 80) || 'Pasted', words: transcript.split(/\s+/).length, transcript, notes, model: MODEL };
+    // The same transcript never piles up twice under "Past meetings": a repeat returns the saved notes
+    // (no second AI call). A live run of a sample transcript replaces the built-in sample copy.
+    const hash = hashOf(transcript);
+    const saved = db.data.meetings.find((m) => !m.sample && shown(m) && (m.hash || hashOf(m.transcript)) === hash);
+    if (saved) return res.json({ meeting: saved, duplicate: true });
+    if (!inFlight.has(hash)) inFlight.set(hash, summarize(transcript, req.body.title).finally(() => setTimeout(() => inFlight.delete(hash), 30e3)));
+    const notes = await inFlight.get(hash);
+    const again = db.data.meetings.find((m) => !m.sample && (m.hash || hashOf(m.transcript)) === hash);
+    if (again) return res.json({ meeting: again, duplicate: true });
+    const meeting = { id: crypto.randomBytes(5).toString('hex'), title: notes.title, createdAt: new Date().toISOString(), source: clean(req.body.source, 80) || 'Pasted', words: transcript.split(/\s+/).length, transcript, hash, notes: JSON.parse(JSON.stringify(notes)), model: MODEL };
+    db.data.meetings = db.data.meetings.filter((m) => !(m.sample && (m.hash || hashOf(m.transcript)) === hash));
     db.push('meetings', meeting, 100);
     report(APP_ID, 'meeting_summarized', { title: meeting.title.slice(0, 60), words: meeting.words, decisions: notes.decisions.length, actions: notes.actions.length });
     res.json({ meeting });
   } catch (err) { next(err); }
 });
 
-app.get('/api/meetings', (req, res) => res.json({ meetings: db.data.meetings.map(brief) }));
+app.get('/api/meetings', (req, res) => res.json({ meetings: db.data.meetings.filter(shown).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).map(brief) }));
 app.get('/api/meetings/:id.md', (req, res) => {
   const m = find(req.params.id);
   if (!m) return res.status(404).json({ error: 'Not found.' });
@@ -216,7 +232,8 @@ app.get('/api/meetings/:id', (req, res) => {
 app.delete('/api/meetings/:id', (req, res) => {
   const i = db.data.meetings.findIndex((m) => m.id === req.params.id);
   if (i === -1) return res.status(404).json({ error: 'Not found.' });
-  db.data.meetings.splice(i, 1);
+  if (db.data.meetings[i].sample) db.data.meetings[i].hiddenUntil = new Date(Date.now() + 12 * 3600e3).toISOString();
+  else db.data.meetings.splice(i, 1);
   db.save();
   res.json({ ok: true });
 });

@@ -18,6 +18,7 @@ Part of Tajé Thomas's AI portfolio. Powered by Claude.
 - "Draft email" writes a plain-text follow-up from the notes. "Ask" answers questions from the transcript only and says when something wasn't discussed.
 - Two fictional samples: a florist's Valentine's planning meeting and a client kickoff exported from Teams as .vtt.
 - Transcripts up to 60,000 characters (about an hour of talk).
+- No duplicates: the same transcript again returns the saved notes (no second AI call), double clicks share one call, and a live run of a sample replaces the built-in copy. Visitors' meetings clear at midnight; the samples stay.
 
 ## About audio
 

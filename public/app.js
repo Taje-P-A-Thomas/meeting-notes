@@ -59,7 +59,8 @@ async function summarize(o, label) {
     <div class="skeleton" style="height:60px"></div><div class="skeleton" style="height:160px"></div>
     <p class="muted small">An hour-long meeting takes around 20 seconds.</p></div>`;
   try {
-    const { meeting } = await api('/api/summarize', { method: 'POST', ...o });
+    const { meeting, duplicate } = await api('/api/summarize', { method: 'POST', ...o });
+    if (duplicate && window.uiToast) window.uiToast('Already summarized: showing the saved notes, no duplicate added.');
     current = meeting;
     render();
     loadHistory();
