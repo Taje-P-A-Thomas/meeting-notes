@@ -1,5 +1,5 @@
 {
-  "name": "taje-meeting-notes",
+  "name": "meeting-notes",
   "version": "1.0.0",
   "private": true,
   "description": "AI meeting notes: turns a transcript into a summary, decisions, action items and a follow-up email",
