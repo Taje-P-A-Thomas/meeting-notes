@@ -1,5 +1,7 @@
 # AI Meeting Notes Summarizer
 
+![CI](https://github.com/Taje-P-A-Thomas/meeting-notes/actions/workflows/ci.yml/badge.svg)
+
 Turns a meeting into notes people actually use: a short summary, the decisions, action items with owners, due dates and priority, open questions, risks and the next meeting. Paste a transcript, upload a Zoom, Teams or Google Meet export (.vtt, .srt or .txt), or dictate in the browser. Then tick off actions, export Markdown, draft the follow-up email, or ask questions about what was said.
 
 Part of Tajé Thomas's AI portfolio. Powered by Claude.
@@ -74,3 +76,8 @@ Import this repository into Vercel as a new project and leave **Root Directory**
 | **Languages** | JavaScript, HTML, CSS, SQL |
 | **Tools** | Node.js 24, Express 5, Anthropic SDK (Claude API), Neon Postgres (pg), Vercel Functions, Multer uploads, VTT and SRT parsing, Web Speech API dictation, Claude structured outputs |
 | **Architecture** | Paste, upload (Multer: .txt, .vtt, .srt) or dictate (Web Speech API) → transcript cleaned → Express 5 API on Vercel Functions → Claude returns decisions, actions and owners as JSON → follow-up email draft → Neon Postgres |
+
+## Checks
+
+- `npm run lint` and `npm run format:check`: ESLint and Prettier
+- `npm test`: unit tests, plus the end-to-end smoke test when `TEST_DATABASE_URL` points at an empty Postgres database (CI runs it on Postgres 16)
