@@ -98,6 +98,7 @@ const STOP = new Set(
   ),
 );
 
+/** The words of a text that carry meaning, roughly stemmed. @param {unknown} s */
 const tok = (s) =>
   String(s)
     .toLowerCase()
@@ -106,6 +107,10 @@ const tok = (s) =>
     .filter((w) => w.length > 2 && !STOP.has(w))
     .map((w) => w.replace(/(ing|ed)$/, '').replace(/(?<!s)s$/, ''));
 
+/**
+ * @param {ClaudeRequest} body
+ * @returns {string}
+ */
 function ask(body) {
   const content = String(body.messages?.[body.messages.length - 1]?.content || '');
   const transcript = (content.match(/<transcript>\n([\s\S]*?)\n<\/transcript>/) || [])[1] || '';
@@ -126,6 +131,7 @@ function ask(body) {
     .slice(0, 2)
     .sort((a, b) => a.i - b.i);
   if (!scored.length) return "That wasn't discussed in this meeting, as far as the transcript shows.";
+  /** @param {{ l: TranscriptLine }} x */
   const quote = (x) => {
     const t = x.l.text.length > 220 ? `${x.l.text.slice(0, 217)}…` : x.l.text;
     return x.l.speaker ? `${x.l.speaker} said: "${t}"` : `The transcript says: "${t}"`;

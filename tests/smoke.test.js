@@ -10,7 +10,9 @@ test('exports its Express app and does not listen when VERCEL is set', () => {
 });
 
 describe('Meeting notes', { skip: SKIP }, () => {
+  /** @type {Awaited<ReturnType<typeof setup>>} */
   let h;
+  /** @type {number} */
   let P;
   before(async () => {
     h = await setup();

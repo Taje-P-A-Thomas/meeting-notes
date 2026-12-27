@@ -12,6 +12,7 @@ const { parseLines, whichSample } = require('./sample-mode/transcript');
 const { ask } = require('./sample-mode/ask');
 
 const SAMPLE_NOTES = { 'weekly-ops': WEEKLY_OPS, 'client-kickoff': KICKOFF };
+/** @template T @param {T} o @returns {T} */
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
 // ---------- Rule-based notes for any other transcript ----------
@@ -22,16 +23,24 @@ const DUE_RE = new RegExp(
   `\\b(?:by |before |on |until )?((?:next |this )?${DAYS}(?: morning| afternoon| evening)?|tomorrow|tonight|today|end of (?:the )?(?:day|week|month)|next week|next month|${MONTHS} \\d{1,2}(?:st|nd|rd|th)?|\\d{1,2}(?:st|nd|rd|th)? (?:of )?${MONTHS}|in (?:two|three|\\d+) (?:days|weeks))\\b`,
   'i',
 );
+/** @param {string} s */
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+/** @param {string} s */
 const trimEnd = (s) =>
   s
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/[,;:\s]+$/, '')
     .replace(/\s+(and|or|but|so|then)$/i, '');
+/** @param {string} s */
 const endDot = (s) => (/[.!?]$/.test(s) ? s : `${s}.`);
 
+/**
+ * @param {TranscriptLine[]} lines
+ * @returns {{ speaker: string, text: string }[]}
+ */
 function sentencesOf(lines) {
+  /** @type {{ speaker: string, text: string }[]} */
   const out = [];
   for (const l of lines) {
     let parts = l.text.split(/(?<=[.!?])\s+(?=[A-Z"'])/);
@@ -47,6 +56,7 @@ function sentencesOf(lines) {
   return out.filter((s) => s.text);
 }
 
+/** @param {string} text */
 function toTask(text) {
   const t = text
     .replace(/^(ok(ay)?|so|and|also|right|great|good|yes|sure)[,.]?\s+/i, '')
@@ -59,6 +69,7 @@ function toTask(text) {
     .replace(/\?$/, '');
   return endDot(cap(trimEnd(t)));
 }
+/** @param {string} t */
 const cleanDecision = (t) =>
   endDot(
     cap(
@@ -75,14 +86,23 @@ const cleanDecision = (t) =>
     ),
   );
 
+/**
+ * Rule-based notes in the meeting_notes tool's shape.
+ * @param {string} transcript
+ * @param {string} givenTitle
+ */
 function genericNotes(transcript, givenTitle) {
   const lines = parseLines(transcript);
   const sents = sentencesOf(lines);
   const people = [...new Set(lines.map((l) => l.speaker).filter(Boolean))].slice(0, 30);
   const used = new Set();
+  /** @type {{ decision: string, owner: string }[]} */
   const decisions = [];
+  /** @type {{ task: string, owner: string, due: string, priority: string, _i: number }[]} */
   const actions = [];
+  /** @type {string[]} */
   const questions = [];
+  /** @type {string[]} */
   const risks = [];
   let lastQ = -2;
 
@@ -261,6 +281,7 @@ function genericNotes(transcript, givenTitle) {
 }
 
 // ---------- Follow-up email from the notes (Markdown made by the server) ----------
+/** @param {string} md */
 function parseMarkdown(md) {
   const lines = String(md || '').split('\n');
   const title = (lines.find((l) => l.startsWith('# ')) || '# Our meeting').slice(2).trim();
@@ -268,7 +289,9 @@ function parseMarkdown(md) {
   const attendees = meta.includes(' · ')
     ? meta.replace(/^_|_$/g, '').split(' · ').slice(1).join(' · ').split(/,\s*/).filter(Boolean)
     : [];
+  /** @type {Record<string, string[]>} */
   const sections = {};
+  /** @type {string | null} */
   let cur = null;
   for (const l of lines) {
     if (l.startsWith('## ')) {
@@ -283,6 +306,10 @@ function parseMarkdown(md) {
   return { title, attendees, sections, next };
 }
 
+/**
+ * @param {string} md  the meeting's notes as Markdown
+ * @param {string} sender
+ */
 function followUp(md, sender) {
   const { title, attendees, sections, next } = parseMarkdown(md);
   const org = sender || attendees[0] || '';
@@ -302,6 +329,7 @@ function followUp(md, sender) {
     });
   const shortTitle = title.replace(/^[^:]+:\s*/, '') || title;
   const openQ = (sections['Open questions'] || []).slice(0, 2).map((q) => q.replace(/\s*To be decided.*$/, ''));
+  /** @param {string[]} acts @param {string[]} decs */
   const build = (acts, decs) => {
     const body = [
       greet,
@@ -333,8 +361,14 @@ function followUp(md, sender) {
 }
 
 // ---------- Entry point ----------
+/**
+ * @param {ClaudeRequest} body
+ * @returns {SampleOutput}
+ */
 function respond(body) {
-  const schema = body.output_config?.format?.schema;
+  const schema = /** @type {{ properties?: { action_items?: unknown, subject?: unknown } } | undefined} */ (
+    body.output_config?.format?.schema
+  );
   const content = String(body.messages?.[0]?.content || '');
   if (schema?.properties?.action_items) {
     const transcript = (content.match(/<transcript>\n([\s\S]*?)\n<\/transcript>/) || [])[1] || content;
