@@ -1,0 +1,156 @@
+{
+  "WEEKLY_OPS": {
+    "title": "Kingston Bloom: Valentine's planning",
+    "summary": "Simone's team started Valentine's planning nine weeks out so they aren't still delivering at 9 PM like last year. They agreed to rent a third van for the 13th and 14th if it costs under $40,000, to close online pre-orders on February 10th at midnight, and to run Spanish Town deliveries in the morning. The 1,500-stem rose order waits until cold storage is sorted, and extra staff will be decided once end-of-January pre-order numbers are in.",
+    "attendees": ["Simone", "Dwayne", "Keisha", "Andre"],
+    "key_points": [
+      "Last year two vans were still out delivering at nine at night on Valentine's Day.",
+      "Dwayne's cousin rents a van for about $35,000 for the two days.",
+      "Last year people kept ordering until the 13th and the shop ran out of red roses.",
+      "The St. Ann rose supplier says prices go up 20% in February; ordering 1,500 stems now locks in the January price.",
+      "The shop's cooler only holds about 1,000 stems, so a 1,500-stem order needs extra cold storage.",
+      "Students asked for a cheaper bouquet last year; Keisha suggested one at around $4,000.",
+      "The card machine keeps dropping its connection, which would hurt on a busy day."
+    ],
+    "decisions": [
+      {
+        "decision": "Rent a third van for February 13th and 14th if it costs under $40,000.",
+        "owner": "Simone"
+      },
+      {
+        "decision": "Close online pre-orders on February 10th at midnight.",
+        "owner": "Simone"
+      },
+      {
+        "decision": "Don't commit to 1,500 rose stems until cold storage is confirmed.",
+        "owner": "Simone"
+      },
+      {
+        "decision": "Plan Spanish Town deliveries for the morning in case the road floods.",
+        "owner": "Simone"
+      },
+      {
+        "decision": "Put the bank transfer details on the counter sign as a backup to the card machine.",
+        "owner": "Simone"
+      }
+    ],
+    "action_items": [
+      {
+        "task": "Confirm the van rental with his cousin (about $35,000 for two days).",
+        "owner": "Dwayne",
+        "due": "Friday",
+        "priority": "high"
+      },
+      {
+        "task": "Update the website banner and Instagram bio with the February 10th pre-order cutoff.",
+        "owner": "Keisha",
+        "due": "Next Monday",
+        "priority": "high"
+      },
+      {
+        "task": "Call Mr. Barrett about renting the walk-in cooler next door.",
+        "owner": "Simone",
+        "due": "",
+        "priority": "high"
+      },
+      {
+        "task": "Prepare two cheaper bouquet options (around $4,000) with prices and photos.",
+        "owner": "Keisha",
+        "due": "Next week's meeting",
+        "priority": "medium"
+      },
+      {
+        "task": "Call the bank about a backup card terminal.",
+        "owner": "Andre",
+        "due": "",
+        "priority": "medium"
+      },
+      {
+        "task": "Plan the Valentine's delivery routes with Spanish Town in the morning.",
+        "owner": "Dwayne",
+        "due": "",
+        "priority": "medium"
+      },
+      {
+        "task": "Add the bank transfer details to the counter sign.",
+        "owner": "Unassigned",
+        "due": "",
+        "priority": "low"
+      }
+    ],
+    "open_questions": [
+      "Can the walk-in cooler next door be rented, so the 1,500-stem rose order can go ahead at the January price?",
+      "Will extra hands be hired for the 13th and 14th? To be decided once pre-order numbers are in at the end of January."
+    ],
+    "risks": [
+      "Rose prices go up 20% in February if the order isn't placed in time.",
+      "The card machine keeps dropping its connection and could stall sales on a busy day.",
+      "If it rains on the 14th the Spanish Town road floods; two hours were lost there last year.",
+      "Running out of red roses again if late orders aren't cut off."
+    ],
+    "next_meeting": "Next Tuesday, 9 AM"
+  },
+  "KICKOFF": {
+    "title": "Blue Harbour Dive Centre: booking site kickoff",
+    "summary": "Taje met Rohan and Natalie from Blue Harbour Dive Centre to agree the scope of a booking site to replace WhatsApp bookings, which keep getting lost. They agreed on online booking for morning two-tank dives, the night dive and the Discover Scuba course, showing spaces left on the 12-diver boat, and a 25% card deposit: refunded in full if the centre cancels for weather, kept if a customer cancels within 48 hours. Taje will send a proposal by Thursday, with Spanish priced as an option.",
+    "attendees": ["Taje", "Rohan", "Natalie"],
+    "key_points": [
+      "Bookings currently come in on WhatsApp and the team loses track of them.",
+      "Certification courses stay on WhatsApp for now.",
+      "The boat takes twelve divers, so the site needs to show how many spaces are left.",
+      "Many summer guests come from Latin America, which raises the question of a Spanish version."
+    ],
+    "decisions": [
+      {
+        "decision": "At launch, the morning two-tank dives, the night dive and the Discover Scuba course are bookable online.",
+        "owner": "Rohan"
+      },
+      {
+        "decision": "Show the number of spaces left on each trip (12 divers per boat).",
+        "owner": "Natalie"
+      },
+      {
+        "decision": "Take a 25% deposit by card when people book.",
+        "owner": "Rohan"
+      },
+      {
+        "decision": "Refund the deposit in full if the dive centre cancels for weather.",
+        "owner": "Rohan"
+      },
+      {
+        "decision": "Keep the deposit when a customer cancels within 48 hours.",
+        "owner": "Natalie"
+      },
+      {
+        "decision": "Price Spanish as an optional extra in the proposal rather than decide now.",
+        "owner": "Taje"
+      }
+    ],
+    "action_items": [
+      {
+        "task": "Send the proposal with timeline and price.",
+        "owner": "Taje",
+        "due": "Thursday",
+        "priority": "high"
+      },
+      {
+        "task": "Send Taje the trip photos and descriptions.",
+        "owner": "Natalie",
+        "due": "Tomorrow",
+        "priority": "high"
+      },
+      {
+        "task": "Include a Spanish version as a priced option in the proposal.",
+        "owner": "Taje",
+        "due": "Thursday",
+        "priority": "medium"
+      }
+    ],
+    "open_questions": ["Does the booking site need Spanish for summer guests from Latin America?"],
+    "risks": [
+      "Bookings keep getting lost on WhatsApp until the new site is live.",
+      "Without Spanish, summer guests from Latin America may find it harder to book."
+    ],
+    "next_meeting": "Next Wednesday, to go through the proposal"
+  }
+}

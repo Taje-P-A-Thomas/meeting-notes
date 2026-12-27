@@ -1,3 +1,9 @@
+/**
+ * Looks up an element by id. Returns `any` on purpose: the page uses many kinds of element
+ * (inputs, buttons, panels), each checked where it is used.
+ * @param {string} id
+ * @returns {any}
+ */
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
   String(s ?? '').replace(
@@ -5,7 +11,7 @@ const esc = (s) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
 const ago = (iso) => {
-  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
   return m < 1
     ? 'just now'
     : m < 60
@@ -45,7 +51,7 @@ $('tabs').addEventListener('click', (e) => {
   $('tabs')
     .querySelectorAll('button')
     .forEach((x) => x.classList.toggle('active', x === b));
-  document.querySelectorAll('.tab-body').forEach((el) => {
+  document.querySelectorAll('.tab-body').forEach((/** @type {HTMLElement} */ el) => {
     el.hidden = el.dataset.t !== tab && !(tab === 'dictate' && el.dataset.t === 'paste');
   });
   $('go').hidden = tab === 'upload';
