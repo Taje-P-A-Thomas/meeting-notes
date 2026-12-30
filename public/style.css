@@ -1,7 +1,8 @@
 :root {
-  --brand: #e11d48;
-  --brand-2: #be123c;
-  --brand-soft: #fff1f3;
+  /* Calm, focused cyan (was rose red, which read like an error next to the red used for problems). */
+  --brand: #0891b2;
+  --brand-2: #0e7490;
+  --brand-soft: #e7f6fa;
 }
 .grid {
   display: grid;
@@ -112,7 +113,7 @@
   border: 0;
   font-size: 34px;
   cursor: pointer;
-  background: radial-gradient(circle at 35% 30%, #fb7185, var(--brand-2));
+  background: radial-gradient(circle at 35% 30%, #67e8f9, var(--brand-2));
   color: #fff;
   box-shadow: 0 10px 30px color-mix(in srgb, var(--brand) 35%, transparent);
   transition: transform 0.15s var(--ease);
@@ -244,7 +245,7 @@
   font-style: normal;
   font-size: 11px;
   color: #fff;
-  background: var(--brand);
+  background: var(--brand-2);
 }
 .head-actions {
   display: flex;
