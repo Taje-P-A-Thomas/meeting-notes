@@ -4,7 +4,7 @@
 
 Turns a meeting into notes people actually use: a short summary, the decisions, action items with owners, due dates and priority, open questions, risks and the next meeting. Paste a transcript, upload a Zoom, Teams or Google Meet export (.vtt, .srt or .txt), or dictate in the browser. Then tick off actions, export Markdown, draft the follow-up email, or ask questions about what was said.
 
-Part of Tajé Thomas's AI portfolio. Powered by Claude.
+Part of Tajé Thomas's AI portfolio. Designed and Developed by Tajé Pierre André Thomas. Powered by Claude.
 
 **Live demo:** https://taje-meeting-notes.vercel.app  
 **Portfolio pillar:** AI & Software Systems  

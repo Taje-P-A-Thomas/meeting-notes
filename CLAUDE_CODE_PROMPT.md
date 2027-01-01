@@ -11,7 +11,7 @@ Build a Node 20+ Express app that turns meeting transcripts into structured note
 - Frontend (plain HTML/CSS/JS): tabs for Paste, Upload and Dictate, sample buttons, history list, and a notes view with attendees as avatars, the summary, counts, checkable action items with owner, due date and priority badge, decisions, key points, open questions, risks, next meeting, Copy notes, Download Markdown, a follow-up email drafter and an "ask about this meeting" box.
 - Two fictional sample transcripts (one plain text, one Teams-style .vtt) in sample/.
 - Report meeting_summarized to the dashboard. Rate limit, GET /health.
-- Footer: "Built by Tajé Thomas · AI automation portfolio".
+- Footer: "Designed and Developed by Tajé Pierre André Thomas · AI automation portfolio".
 
 Project conventions:
 - No frontend framework or build step. Static files are served from /public.
